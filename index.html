@@ -79,10 +79,16 @@
         <button class="back" data-home>← Back</button>
         <p class="eyebrow">New room</p>
         <h2>Create your Secret Santa</h2>
-        <p class="lead">You'll get a link to share. Colleagues add their own names, so there's no need to type everyone in.</p>
+        <p class="lead">You'll get a link to share. Colleagues add their own names and wishlists.</p>
         <form id="createForm" novalidate>
           <div class="field"><label for="createEvent">Event name</label><input class="input" id="createEvent" maxlength="60" placeholder="Office Secret Santa 2026" autocomplete="off"></div>
           <div class="field"><label for="createName">Your name</label><input class="input" id="createName" maxlength="30" placeholder="e.g. Laxman" autocomplete="given-name"></div>
+          <div class="wish-editor" id="createWish">
+            <div class="wish-head"><span class="wish-label">Your wishlist</span><span class="wish-limit"></span></div>
+            <p class="wish-help"></p>
+            <div class="wish-rows"></div>
+            <button type="button" class="wish-add">+ Add another item</button>
+          </div>
           <p class="field-error" id="createError" role="alert"></p>
           <button class="btn btn-primary btn-block btn-lg" id="createBtn" type="submit">Create Room</button>
         </form>
@@ -105,18 +111,27 @@
       </div>
     </section>
 
-    <!-- Join (enter name) -->
+    <!-- Join / edit details -->
     <section class="view" id="view-join">
       <div class="card">
-        <p class="eyebrow">You're invited</p>
+        <p class="eyebrow" id="joinEyebrow">You're invited</p>
         <h2 id="joinEvent"></h2>
         <p class="meta-line"><span id="joinHost"></span> · <span id="joinCount"></span></p>
         <form id="joinForm" novalidate>
           <div class="field"><label for="joinName">Your name</label><input class="input" id="joinName" maxlength="30" placeholder="How your colleagues know you" autocomplete="given-name"></div>
+          <div class="wish-editor" id="joinWish">
+            <div class="wish-head"><span class="wish-label">Your wishlist</span><span class="wish-limit"></span></div>
+            <p class="wish-help"></p>
+            <div class="wish-rows"></div>
+            <button type="button" class="wish-add">+ Add another item</button>
+          </div>
           <p class="field-error" id="joinError" role="alert"></p>
-          <button class="btn btn-primary btn-block btn-lg" id="joinBtn" type="submit">Join the Room</button>
+          <div class="form-actions">
+            <button class="btn btn-primary btn-block btn-lg" id="joinBtn" type="submit">Join the Room</button>
+            <button type="button" class="btn btn-ghost btn-block" id="joinCancel" hidden>Cancel</button>
+          </div>
         </form>
-        <p class="fineprint">Come back in this same browser later. That's where your recipient will appear.</p>
+        <p class="fineprint" id="joinFine">Come back in this same browser later. That's where your recipient will appear.</p>
       </div>
     </section>
 
@@ -148,7 +163,7 @@
         <div class="card-foot">
           <span id="waitExpires"></span>
           <span class="foot-actions">
-            <button class="text-btn" id="renameBtn">Change my name</button>
+            <button class="text-btn" id="editBtn">Edit my details</button>
             <button class="text-btn danger" id="endBtnWait" hidden>End Room</button>
           </span>
         </div>
@@ -174,7 +189,13 @@
         </div>
         <p class="field-error" id="revealError" role="alert"></p>
         <button class="btn btn-red btn-lg" id="revealBtn">Reveal My Recipient</button>
-        <div><button class="text-btn" id="hideBtn" hidden>Hide name</button></div>
+        <div class="wishlist" id="wishlistBox" hidden>
+          <h3 class="wish-title" id="wishTitle"></h3>
+          <p class="wish-sub" id="wishSub"></p>
+          <ol class="wish-view" id="wishView"></ol>
+          <button class="btn btn-primary btn-block" id="downloadBtn">⬇ Download Wishlist (PDF)</button>
+        </div>
+        <div><button class="text-btn" id="hideBtn" hidden>Hide</button></div>
         <p class="fineprint" id="revCount"></p>
         <div class="card-foot" id="revHost" hidden>
           <span>You're the host. End the room once the gifts are exchanged.</span>

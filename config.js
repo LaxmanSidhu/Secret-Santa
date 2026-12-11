@@ -20,11 +20,10 @@ window.SECRET_SANTA_CONFIG = {
   maxParticipants: 100,      // largest room allowed
   maxNameLength: 30,         // characters allowed in a person's name
   maxEventNameLength: 60,    // characters allowed in the event name
-  roomExpiryHours: 24        // 1–24. The database rules don't allow more than 24.
+  roomExpiryHours: 24,       // 1–24. The database rules don't allow more than 24.
+
+  // 3) Wishlist settings
+  maxWishlistItems: 5,       // most items a person can add (1–8)
+  minWishlistItems: 1,       // set to 0 to make the wishlist optional
+  maxItemLength: 80          // characters allowed in one product name
 };
-
-
-
-
-
-
