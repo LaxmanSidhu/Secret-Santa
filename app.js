@@ -13,7 +13,7 @@
     const WISH_MAX = Math.min(Math.max(CFG.maxWishlistItems || 5, 1), 8);
     const WISH_MIN = Math.min(Math.max(CFG.minWishlistItems == null ? 1 : CFG.minWishlistItems, 0), WISH_MAX);
     const ITEM_MAX = CFG.maxItemLength || 80;
-    const LINK_MAX = 600;
+    const LINK_MAX = 2000;
     const PLACEHOLDERS = ['e.g. Running shoes', 'e.g. Wrist watch', 'e.g. A cosy hoodie', 'e.g. Coffee mug', 'e.g. A good book', 'e.g. Headphones', 'e.g. Desk plant', 'e.g. Chocolates'];
 
     const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I, O, 0, 1
