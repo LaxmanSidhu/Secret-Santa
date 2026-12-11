@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secret Santa</title>
+<meta name="description" content="Make your office gift exchange a little more mysterious.">
+<meta name="theme-color" content="#0f2a1f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="loading">
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="offline" id="offline" role="status">Reconnecting… changes will sync once you're back online.</div>
+
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="./" id="brandLink">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="3" fill="#b3302a"/><rect x="3" y="9" width="26" height="6" rx="2" fill="#d0463c"/><rect x="14" y="9" width="4" height="19" fill="#c9a35b"/><path d="M16 9c-2-5-8-6-8-2 0 2 4 2 8 2zm0 0c2-5 8-6 8-2 0 2-4 2-8 2z" stroke="#c9a35b" stroke-width="2"/></svg>
+      <span>Secret Santa</span>
+    </a>
+  </header>
+
+  <main class="main">
+    <!-- Loading -->
+    <section class="view active" id="view-loading">
+      <div class="loader"><div class="ring"></div><p id="loadingText">Getting things ready…</p></div>
+    </section>
+
+    <!-- Setup needed -->
+    <section class="view" id="view-setup">
+      <div class="card">
+        <p class="eyebrow">Setup needed</p>
+        <h2>Connect Firebase to begin</h2>
+        <p class="lead">This page needs your Firebase project details before it can create rooms.</p>
+        <ol class="setup-list">
+          <li>Open <code>config.js</code> in a text editor.</li>
+          <li>Paste your project's values into the <code>firebase</code> section.</li>
+          <li>Make sure <code>config.js</code> is in the same folder as <code>index.html</code>.</li>
+          <li>Save the file and reload this page.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Landing -->
+    <section class="view" id="view-landing">
+      <div class="hero">
+        <svg class="hero-ornament" viewBox="0 0 84 84" fill="none" aria-hidden="true">
+          <defs><radialGradient id="bauble" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#d9493f"/><stop offset="1" stop-color="#7d1d18"/></radialGradient></defs>
+          <line x1="42" y1="0" x2="42" y2="13" stroke="#c9a35b" stroke-width="1.5"/>
+          <rect x="34" y="12" width="16" height="10" rx="3" fill="#c9a35b"/>
+          <circle cx="42" cy="50" r="28" fill="url(#bauble)"/>
+          <path d="M16 46c8 5 44 5 52 0" stroke="#c9a35b" stroke-width="2" opacity=".85"/>
+          <path d="M15 54c9 5 45 5 54 0" stroke="#f8f2e4" stroke-width="1.2" stroke-dasharray="2 4" opacity=".7"/>
+          <ellipse cx="32" cy="38" rx="7" ry="4" fill="#fff" opacity=".35" transform="rotate(-30 32 38)"/>
+        </svg>
+        <p class="eyebrow-light">Office gift exchange</p>
+        <h1>Secret <em>Santa</em></h1>
+        <p class="tagline">Make your office gift exchange a little more mysterious.</p>
+        <div class="hero-actions">
+          <button class="btn btn-light btn-lg" id="goCreate">Create a Room</button>
+          <button class="btn btn-outline-light btn-lg" id="goJoin">Join a Room</button>
+        </div>
+        <button class="return-link" id="returnLink" hidden></button>
+        <ol class="steps">
+          <li><span>1</span>Create a room</li>
+          <li><span>2</span>Share the link</li>
+          <li><span>3</span>Draw &amp; reveal</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Create room -->
+    <section class="view" id="view-create">
+      <div class="card">
+        <button class="back" data-home>← Back</button>
+        <p class="eyebrow">New room</p>
+        <h2>Create your Secret Santa</h2>
+        <p class="lead">You'll get a link to share. Colleagues add their own names, so there's no need to type everyone in.</p>
+        <form id="createForm" novalidate>
+          <div class="field"><label for="createEvent">Event name</label><input class="input" id="createEvent" maxlength="60" placeholder="Office Secret Santa 2026" autocomplete="off"></div>
+          <div class="field"><label for="createName">Your name</label><input class="input" id="createName" maxlength="30" placeholder="e.g. Laxman" autocomplete="given-name"></div>
+          <p class="field-error" id="createError" role="alert"></p>
+          <button class="btn btn-primary btn-block btn-lg" id="createBtn" type="submit">Create Room</button>
+        </form>
+        <p class="fineprint">You'll join as the host and first participant.</p>
+      </div>
+    </section>
+
+    <!-- Enter room code -->
+    <section class="view" id="view-joincode">
+      <div class="card">
+        <button class="back" data-home>← Back</button>
+        <p class="eyebrow">Join a room</p>
+        <h2>Enter your room code</h2>
+        <p class="lead">You'll find it in the invitation from your host. You can also paste the whole invitation link.</p>
+        <form id="codeForm" novalidate>
+          <div class="field"><label for="codeInput">Room code</label><input class="input input-code" id="codeInput" placeholder="e.g. K7M2QX9P" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+          <p class="field-error" id="codeError" role="alert"></p>
+          <button class="btn btn-primary btn-block btn-lg" type="submit">Continue</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Join (enter name) -->
+    <section class="view" id="view-join">
+      <div class="card">
+        <p class="eyebrow">You're invited</p>
+        <h2 id="joinEvent"></h2>
+        <p class="meta-line"><span id="joinHost"></span> · <span id="joinCount"></span></p>
+        <form id="joinForm" novalidate>
+          <div class="field"><label for="joinName">Your name</label><input class="input" id="joinName" maxlength="30" placeholder="How your colleagues know you" autocomplete="given-name"></div>
+          <p class="field-error" id="joinError" role="alert"></p>
+          <button class="btn btn-primary btn-block btn-lg" id="joinBtn" type="submit">Join the Room</button>
+        </form>
+        <p class="fineprint">Come back in this same browser later. That's where your recipient will appear.</p>
+      </div>
+    </section>
+
+    <!-- Waiting room -->
+    <section class="view" id="view-waiting">
+      <div class="card card-wide">
+        <span class="pill"><span class="dot"></span>Draw not started yet</span>
+        <h2 id="waitEvent"></h2>
+        <div class="share">
+          <p class="share-msg">Waiting for everyone to join? Share the invitation link with your colleagues.</p>
+          <div class="link-row">
+            <input class="input" id="waitLink" readonly aria-label="Invitation link">
+            <button class="btn btn-primary" id="copyLink">Copy Invitation Link</button>
+          </div>
+          <div class="code-row">
+            <div><span class="code-label">Room code</span><span class="code" id="waitCode"></span></div>
+            <button class="btn btn-ghost btn-sm" id="copyCode">Copy Room Code</button>
+          </div>
+        </div>
+        <h3 class="people-title">Participants joined: <span id="waitCount">0</span></h3>
+        <ol class="people" id="waitList"></ol>
+        <div id="hostPanel" hidden>
+          <button class="btn btn-red btn-block btn-lg" id="startBtn">🎁 Start Secret Santa</button>
+          <p class="hint" id="startHint"></p>
+        </div>
+        <div id="guestPanel" hidden>
+          <p class="guest-msg"><strong>You're in!</strong> Waiting for the host to start the draw.</p>
+        </div>
+        <div class="card-foot">
+          <span id="waitExpires"></span>
+          <span class="foot-actions">
+            <button class="text-btn" id="renameBtn">Change my name</button>
+            <button class="text-btn danger" id="endBtnWait" hidden>End Room</button>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reveal -->
+    <section class="view" id="view-reveal">
+      <div class="card center">
+        <p class="eyebrow" id="revEvent"></p>
+        <h2 id="revTitle">Your Secret Santa recipient is waiting!</h2>
+        <div class="gift-stage" id="giftStage">
+          <div class="gift" aria-hidden="true">
+            <div class="gift-lid"><div class="bow"><i class="knot"></i></div></div>
+            <div class="gift-box"></div>
+          </div>
+          <div class="reveal-card" aria-live="polite">
+            <p class="reveal-label">You're the Secret Santa for</p>
+            <p class="reveal-name" id="recipientName"></p>
+            <p class="reveal-note">Keep it a secret! 🤫</p>
+          </div>
+          <div class="confetti" id="confetti"></div>
+        </div>
+        <p class="field-error" id="revealError" role="alert"></p>
+        <button class="btn btn-red btn-lg" id="revealBtn">Reveal My Recipient</button>
+        <div><button class="text-btn" id="hideBtn" hidden>Hide name</button></div>
+        <p class="fineprint" id="revCount"></p>
+        <div class="card-foot" id="revHost" hidden>
+          <span>You're the host. End the room once the gifts are exchanged.</span>
+          <button class="text-btn danger" id="endBtnReveal">End Room</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Generic message -->
+    <section class="view" id="view-message">
+      <div class="card center">
+        <div class="big-icon" id="msgIcon"></div>
+        <h2 id="msgTitle"></h2>
+        <p class="lead" id="msgText"></p>
+        <p class="note" id="msgNote" hidden></p>
+        <div class="stack">
+          <button class="btn btn-primary btn-block" id="msgPrimary" hidden></button>
+          <button class="btn btn-ghost btn-block" id="msgSecondary" hidden></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="footerText">No sign-ups. Just names, and rooms expire after 24 hours.</footer>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <input class="input" id="modalInput" hidden>
+    <p class="field-error" id="modalError" role="alert"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="modalOk">OK</button>
+    </div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- Firebase (free Spark plan: Realtime Database + Anonymous Auth) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<!-- Your settings, then the app (order matters) -->
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
